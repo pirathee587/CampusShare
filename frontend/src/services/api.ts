@@ -20,11 +20,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     init = { ...init, headers: { ...init.headers, 'X-CampusShare-Request': '1' } }
   }
   const response = await fetch('/api' + path, init).catch(() => {
-    throw new Error('Local agent request failed. Check that the Java agent is running.')
+    throw new Error('Cannot reach the local agent through the frontend proxy. Check the agent port and proxy configuration.')
   })
   if (!response.ok) {
     const body = await response.json().catch(() => null)
-    throw new Error(body?.error || 'Local agent unavailable. Check that the Java agent is running.')
+    throw new Error(body?.error || `Local agent request failed (HTTP ${response.status}). Check the frontend proxy and Java agent.`)
   }
   return response.json() as Promise<T>
 }

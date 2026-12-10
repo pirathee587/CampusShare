@@ -30,3 +30,10 @@ test('connect surfaces a local agent rejection', async () => {
   ))
   await expect(api.connect('Sam', { host: 'localhost', port: 42001 })).rejects.toThrow('TLS handshake failed')
 })
+
+test('non-JSON proxy errors include their HTTP status', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+    new Response('upstream unavailable', { status: 500 }),
+  ))
+  await expect(api.status()).rejects.toThrow('Local agent request failed (HTTP 500)')
+})
